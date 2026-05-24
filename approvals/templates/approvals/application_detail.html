@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}申請詳細: {{ application.application_code.name }}{% endblock %}
+{% block page_title %}申請詳細{% endblock %}
+{% block nav_approvals %}active{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'application_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> 申請一覧に戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 900px;">
+    <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+                {{ application.application_code.name }} (申請ID: {{ application.id }})
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 14px;">起案者: {{ application.applicant.username }} | 申請日時: {{ application.submitted_at|date:"Y-m-d H:i" }}</p>
+        </div>
+        <div>
+            {% if application.status == "承認済" or application.status == "approved" %}
+            <span class="badge badge-success" style="font-size: 14px; padding: 6px 16px;">承認済</span>
+            {% elif application.status == "却下" or application.status == "rejected" %}
+            <span class="badge badge-danger" style="font-size: 14px; padding: 6px 16px;">却下</span>
+            {% elif application.status == "作成中" or application.status == "draft" %}
+            <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary); font-size: 14px; padding: 6px 16px;">作成中</span>
+            {% else %}
+            <span class="badge badge-warning" style="font-size: 14px; padding: 6px 16px;">{{ application.status }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 32px; background: rgba(0,0,0,0.15); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">承認ルート</label>
+            <div style="font-size: 16px; font-weight: 600; color: var(--primary);">{{ application.approval_route.name }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">現在承認レベル</label>
+            <div style="font-size: 16px; font-family: var(--font-display); font-weight: 700;">ステップ {{ application.current_level }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">会計処理ステータス</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ application.accounting_status|default:"未処理" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">最終承認担当者</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ application.approver.username|default:"未定" }}</div>
+        </div>
+    </div>
+
+    <!-- Form data display -->
+    <div style="margin-bottom: 32px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 24px; border-radius: var(--radius-sm);">
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+            📄 申請フォーム入力内容 (JSON)
+        </h3>
+        <pre style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: var(--radius-sm); font-family: monospace; font-size: 13px; color: var(--text-primary); overflow-x: auto; white-space: pre-wrap; line-height: 1.5;">{{ application.form_data }}</pre>
+    </div>
+
+    {% if application.rejection_reason %}
+    <div style="margin-bottom: 32px; background: rgba(235, 94, 40, 0.05); border: 1px solid rgba(235, 94, 40, 0.2); padding: 20px; border-radius: var(--radius-sm);">
+        <h3 style="color: var(--danger); font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 8px;">❌ 却下理由</h3>
+        <p style="font-size: 14px; color: var(--text-primary); line-height: 1.6;">{{ application.rejection_reason }}</p>
+    </div>
+    {% endif %}
+    
+    <div style="display: flex; gap: 16px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <a href="{% url 'application_add' %}?edit={{ application.pk }}" class="btn btn-primary">
+            <span>✏️</span> 申請書を編集する
+        </a>
+    </div>
+</div>
+{% endblock %}

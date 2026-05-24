@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_item %}顧客を編集: {{ edit_item.customer_name }}{% else %}顧客を新規登録{% endif %}
+{% endblock %}
+{% block page_title %}
+    {% if edit_item %}顧客編集{% else %}顧客新規登録{% endif %}
+{% endblock %}
+{% block nav_customers %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+    .form-control {
+        width: 100%;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.15);
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'customer_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> キャンセルして戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+        {% if edit_item %}顧客情報の編集{% else %}新しい顧客企業の登録{% endif %}
+    </h2>
+    
+    <form method="POST" action="{% url 'customer_add' %}">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="pk" value="{{ edit_item.pk }}">
+        {% endif %}
+        
+        <div class="form-group">
+            <label class="form-label" for="customer_name">顧客名/企業名 <span style="color: var(--danger);">*</span></label>
+            <input type="text" id="customer_name" name="customer_name" class="form-control" placeholder="例: 株式会社インサイト" required value="{{ edit_item.customer_name|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="industry">業界・区分</label>
+            <input type="text" id="industry" name="industry" class="form-control" placeholder="例: 製造業、ITサービス、不動産" value="{{ edit_item.industry|default:'' }}">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="contact_email">連絡先メールアドレス</label>
+                <input type="email" id="contact_email" name="contact_email" class="form-control" placeholder="例: info@insight.com" value="{{ edit_item.contact_email|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="contact_phone">電話番号</label>
+                <input type="text" id="contact_phone" name="contact_phone" class="form-control" placeholder="例: 03-9876-5432" value="{{ edit_item.contact_phone|default:'' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="address">所在地・住所</label>
+            <input type="text" id="address" name="address" class="form-control" placeholder="例: 東京都新宿区西新宿1-1-1" value="{{ edit_item.address|default:'' }}">
+        </div>
+        
+        <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span> {% if edit_item %}変更を保存{% else %}顧客を登録する{% endif %}
+            </button>
+            <a href="{% url 'customer_list' %}" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

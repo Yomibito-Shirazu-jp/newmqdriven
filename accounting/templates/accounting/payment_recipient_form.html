@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_item %}支払先を編集: {{ edit_item.name }}{% else %}支払先を新規追加{% endif %}
+{% endblock %}
+{% block page_title %}
+    {% if edit_item %}支払先編集{% else %}支払先新規追加{% endif %}
+{% endblock %}
+{% block nav_payment_recipients %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+    .form-control {
+        width: 100%;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.15);
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'payment_recipient_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> キャンセルして戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+        {% if edit_item %}支払先情報の編集{% else %}新しい支払先の登録{% endif %}
+    </h2>
+    
+    <form method="POST" action="{% url 'payment_recipient_add' %}">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="pk" value="{{ edit_item.pk }}">
+        {% endif %}
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="name">支払先/企業名 <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="例: フリーランス山田" required value="{{ edit_item.name|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="contact_person">担当者氏名</label>
+                <input type="text" id="contact_person" name="contact_person" class="form-control" placeholder="例: 山田 花子" value="{{ edit_item.contact_person|default:'' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="email">連絡先メールアドレス</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="例: partner@example.com" value="{{ edit_item.email|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="phone">電話番号</label>
+                <input type="text" id="phone" name="phone" class="form-control" placeholder="例: 090-9876-5432" value="{{ edit_item.phone|default:'' }}">
+            </div>
+        </div>
+
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--primary); margin: 32px 0 16px 0; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;">🏦 振込銀行口座情報</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="bank_name">金融機関名/銀行名</label>
+                <input type="text" id="bank_name" name="bank_name" class="form-control" placeholder="例: 三菱UFJ銀行" value="{{ edit_item.bank_name|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="branch_name">支店名</label>
+                <input type="text" id="branch_name" name="branch_name" class="form-control" placeholder="例: 本店営業部" value="{{ edit_item.branch_name|default:'' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="account_type">口座種別 (普通/当座)</label>
+                <input type="text" id="account_type" name="account_type" class="form-control" placeholder="例: 普通" value="{{ edit_item.account_type|default:'普通' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="account_number">口座番号 (7桁)</label>
+                <input type="text" id="account_number" name="account_number" class="form-control" placeholder="例: 1234567" value="{{ edit_item.account_number|default:'' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="account_holder">口座名義 (カナ)</label>
+            <input type="text" id="account_holder" name="account_holder" class="form-control" placeholder="例: ヤマダ タロウ" value="{{ edit_item.account_holder|default:'' }}">
+        </div>
+        
+        <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span> {% if edit_item %}変更を保存{% else %}支払先を登録する{% endif %}
+            </button>
+            <a href="{% url 'payment_recipient_list' %}" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

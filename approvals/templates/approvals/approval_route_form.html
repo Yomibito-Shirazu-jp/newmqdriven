@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_item %}承認ルートを編集: {{ edit_item.name }}{% else %}承認ルートを新規作成{% endif %}
+{% endblock %}
+{% block page_title %}
+    {% if edit_item %}承認ルート編集{% else %}承認ルート新規登録{% endif %}
+{% endblock %}
+{% block nav_settings %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+    .form-control {
+        width: 100%;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.15);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'approval_route_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> キャンセルして戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+        {% if edit_item %}承認ルート定義の編集{% else %}新しい承認ルートの登録{% endif %}
+    </h2>
+    
+    <form method="POST" action="{% url 'approval_route_add' %}">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="pk" value="{{ edit_item.pk }}">
+        {% endif %}
+        
+        <div class="form-group">
+            <label class="form-label" for="name">承認ルート名 <span style="color: var(--danger);">*</span></label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="例: 一般経費承認ルート、社長決裁ルート" required value="{{ edit_item.name|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="route_data">承認ステップ構造 (JSON定義) <span style="color: var(--danger);">*</span></label>
+            <textarea id="route_data" name="route_data" class="form-control" rows="8" required placeholder='例: [{"level": 1, "role": "部長"}, {"level": 2, "role": "役員"}]'>{{ edit_item.route_data|default:'[]' }}</textarea>
+        </div>
+        
+        <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span> {% if edit_item %}変更を保存{% else %}承認ルートを登録する{% endif %}
+            </button>
+            <a href="{% url 'approval_route_list' %}" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}仕訳伝票一覧{% endblock %}
+{% block page_title %}会計仕訳管理{% endblock %}
+{% block nav_journal_entries %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">会計仕訳伝票一覧</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">借方・貸方のバランス整合性チェック、仕訳計上処理、および自動仕訳伝票の閲覧を行います。</p>
+    </div>
+    <a href="{% url 'journal_entry_add' %}" class="btn btn-primary">
+        <span>➕</span> 仕訳伝票を手動起票
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>伝票番号</th>
+                <th>計上日</th>
+                <th>摘要/取引内容</th>
+                <th>ステータス</th>
+                <th style="text-align: right;">借方合計金額</th>
+                <th style="text-align: right;">貸方合計金額</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in page_obj %}
+            <tr>
+                <td style="font-family: var(--font-display); font-weight: 600; color: var(--primary);">{{ entry.entry_number|default:"-" }}</td>
+                <td style="font-family: var(--font-display); font-size: 13px;">{{ entry.entry_date|date:"Y-m-d" }}</td>
+                <td style="font-weight: 500; font-size: 13px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    {{ entry.description|default:"-" }}
+                </td>
+                <td>
+                    {% if entry.status == "approved" or entry.status == "確定" %}
+                    <span class="badge badge-success">確定</span>
+                    {% elif entry.status == "draft" or entry.status == "下書き" %}
+                    <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary);">下書き</span>
+                    {% else %}
+                    <span class="badge badge-warning">{{ entry.status }}</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--text-primary);">
+                    ¥{{ entry.total_debit }}
+                </td>
+                <td style="text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--accent);">
+                    ¥{{ entry.total_credit }}
+                </td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'journal_entry_detail' entry.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'journal_entry_add' %}?edit={{ entry.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されている仕訳伝票がありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">前へ</a>
+    {% endif %}
+    
+    <span style="display: flex; align-items: center; padding: 0 16px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text-secondary);">
+        ページ {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">次へ</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

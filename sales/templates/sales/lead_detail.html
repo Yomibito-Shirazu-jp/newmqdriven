@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}リード詳細: {{ lead.name }}{% endblock %}
+{% block page_title %}リード詳細{% endblock %}
+{% block nav_leads %}active{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'lead_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> リード一覧に戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 900px;">
+    <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+                {{ lead.name|default:"氏名未登録" }}
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 14px;">会社名: {{ lead.company|default:"個人顧客" }}</p>
+        </div>
+        <div>
+            {% if lead.status == "成約" %}
+            <span class="badge badge-success" style="font-size: 14px; padding: 6px 16px;">成約</span>
+            {% elif lead.status == "失注" %}
+            <span class="badge badge-danger" style="font-size: 14px; padding: 6px 16px;">失注</span>
+            {% elif lead.status == "アプローチ中" or lead.status == "商談中" %}
+            <span class="badge badge-warning" style="font-size: 14px; padding: 6px 16px;">対応中</span>
+            {% else %}
+            <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary); font-size: 14px; padding: 6px 16px;">{{ lead.status }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 32px; background: rgba(0,0,0,0.15); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;">流入元 / チャネル</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ lead.source|default:"-" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;">リードスコア</label>
+            <div style="font-size: 16px; font-family: var(--font-display); font-weight: 700; color: var(--primary);">{{ lead.lead_score }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;">予想案件額</label>
+            <div style="font-size: 16px; font-family: var(--font-display); font-weight: 700; color: var(--accent);">¥{{ lead.estimated_value|default:"0" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;">担当者</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ lead.assigned_to.username|default:"未割当" }}</div>
+        </div>
+    </div>
+
+    <!-- AI Investigation & Draft proposals -->
+    {% if lead.ai_investigation or lead.ai_draft_proposal %}
+    <div style="margin-bottom: 32px; display: grid; grid-template-columns: 1fr; gap: 24px;">
+        {% if lead.ai_investigation %}
+        <div class="card" style="border-color: rgba(0, 172, 238, 0.3); background: rgba(0, 172, 238, 0.02); margin: 0;">
+            <h3 style="color: var(--primary); font-weight: 700; margin-bottom: 12px; font-size: 16px;">🤖 AI 企業調査情報</h3>
+            <p style="font-size: 14px; color: var(--text-primary); line-height: 1.6; white-space: pre-wrap;">{{ lead.ai_investigation }}</p>
+        </div>
+        {% endif %}
+        
+        {% if lead.ai_draft_proposal %}
+        <div class="card" style="border-color: rgba(235, 94, 40, 0.3); background: rgba(235, 94, 40, 0.02); margin: 0;">
+            <h3 style="color: var(--accent); font-weight: 700; margin-bottom: 12px; font-size: 16px;">💡 AI 提案構成案 (ドラフト)</h3>
+            <p style="font-size: 14px; color: var(--text-primary); line-height: 1.6; white-space: pre-wrap;">{{ lead.ai_draft_proposal }}</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if lead.notes %}
+    <div style="margin-bottom: 32px;">
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;">備考・メモ</h3>
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; white-space: pre-wrap;">{{ lead.notes }}</p>
+    </div>
+    {% endif %}
+    
+    <div style="display: flex; gap: 16px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <a href="{% url 'lead_add' %}?edit={{ lead.pk }}" class="btn btn-primary">
+            <span>✏️</span> リード情報を編集する
+        </a>
+    </div>
+</div>
+{% endblock %}

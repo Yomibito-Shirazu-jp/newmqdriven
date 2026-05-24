@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_item %}申請を編集{% else %}新規起案申請{% endif %}
+{% endblock %}
+{% block page_title %}
+    {% if edit_item %}申請編集{% else %}新規起案申請{% endif %}
+{% endblock %}
+{% block nav_approvals %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+    .form-control {
+        width: 100%;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.15);
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'application_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> キャンセルして戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+        {% if edit_item %}申請内容の編集{% else %}稟議・新規申請の起案{% endif %}
+    </h2>
+    
+    <form method="POST" action="{% url 'application_add' %}">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="pk" value="{{ edit_item.pk }}">
+        {% endif %}
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="application_code_id">申請種類種別 <span style="color: var(--danger);">*</span></label>
+                <select id="application_code_id" name="application_code_id" class="form-control" required>
+                    <option value="" disabled selected>種類を選択してください</option>
+                    {% for code in codes %}
+                    <option value="{{ code.pk }}" {% if edit_item.application_code_id == code.pk %}selected{% endif %}>{{ code.name }} ({{ code.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="approval_route_id">適用承認ルート <span style="color: var(--danger);">*</span></label>
+                <select id="approval_route_id" name="approval_route_id" class="form-control" required>
+                    <option value="" disabled selected>承認ルートを選択してください</option>
+                    {% for route in routes %}
+                    <option value="{{ route.pk }}" {% if edit_item.approval_route_id == route.pk %}selected{% endif %}>{{ route.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="applicant_id">起案申請者 <span style="color: var(--danger);">*</span></label>
+                <select id="applicant_id" name="applicant_id" class="form-control" required>
+                    {% for user in users %}
+                    <option value="{{ user.pk }}" {% if edit_item.applicant_id == user.pk or not edit_item and user.pk == request.user.pk %}selected{% endif %}>{{ user.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="approver_id">最終承認権限者</label>
+                <select id="approver_id" name="approver_id" class="form-control">
+                    <option value="" disabled selected>最終承認者を選択</option>
+                    {% for user in users %}
+                    <option value="{{ user.pk }}" {% if edit_item.approver_id == user.pk %}selected{% endif %}>{{ user.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="status">申請ステータス</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="作成中" {% if edit_item.status == "作成中" %}selected{% endif %}>作成中</option>
+                    <option value="申請中" {% if edit_item.status == "申請中" %}selected{% endif %}>申請中</option>
+                    <option value="承認済" {% if edit_item.status == "承認済" %}selected{% endif %}>承認済</option>
+                    <option value="却下" {% if edit_item.status == "却下" %}selected{% endif %}>却下</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="accounting_status">会計処理ステータス</label>
+                <select id="accounting_status" name="accounting_status" class="form-control">
+                    <option value="未処理" {% if edit_item.accounting_status == "未処理" %}selected{% endif %}>未処理</option>
+                    <option value="処理中" {% if edit_item.accounting_status == "処理中" %}selected{% endif %}>処理中</option>
+                    <option value="処理済" {% if edit_item.accounting_status == "処理済" %}selected{% endif %}>処理済</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="current_level">現在承認ステップレベル</label>
+            <input type="number" id="current_level" name="current_level" class="form-control" min="1" value="{{ edit_item.current_level|default:'1' }}">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="form_data">詳細申請データ (JSONフォーマット)</label>
+            <textarea id="form_data" name="form_data" class="form-control" rows="6" placeholder='例: {"reason": "PC購入", "amount": 150000}'>{{ edit_item.form_data|default:'{}' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="rejection_reason">却下理由 (却下時のみ記入)</label>
+            <input type="text" id="rejection_reason" name="rejection_reason" class="form-control" placeholder="却下された場合の理由を記入します" value="{{ edit_item.rejection_reason|default:'' }}">
+        </div>
+        
+        <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span> {% if edit_item %}変更を保存{% else %}申請を提出起案する{% endif %}
+            </button>
+            <a href="{% url 'application_list' %}" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

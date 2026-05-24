@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}顧客詳細: {{ customer.customer_name }}{% endblock %}
+{% block page_title %}顧客詳細{% endblock %}
+{% block nav_customers %}active{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'customer_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> 顧客一覧に戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 900px;">
+    <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text-primary);">{{ customer.customer_name }}</h2>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 32px;">
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">業界・区分</label>
+            <div>
+                <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary); font-size: 14px; padding: 6px 12px;">
+                    {{ customer.industry|default:"未分類" }}
+                </span>
+            </div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">メールアドレス</label>
+            <div style="font-size: 16px; font-family: var(--font-display); font-weight: 600;">{{ customer.contact_email|default:"-" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">電話番号</label>
+            <div style="font-size: 16px; font-family: var(--font-display); font-weight: 600;">{{ customer.contact_phone|default:"-" }}</div>
+        </div>
+        <div style="grid-column: 1 / -1;">
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">所在地</label>
+            <div style="font-size: 15px; font-weight: 500;">{{ customer.address|default:"-" }}</div>
+        </div>
+    </div>
+
+    <!-- Related projects -->
+    <div style="margin-bottom: 32px;">
+        <h3 style="font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">関連プロジェクト</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>コード</th>
+                        <th>プロジェクト名</th>
+                        <th>ステータス</th>
+                        <th style="text-align: right;">合計売上</th>
+                        <th style="text-align: right;">アクション</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td style="font-family: var(--font-display); font-weight: 600; color: var(--primary);">{{ project.project_code }}</td>
+                        <td>{{ project.project_name }}</td>
+                        <td>
+                            <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary);">
+                                {{ project.status }}
+                            </span>
+                        </td>
+                        <td style="text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--accent);">
+                            ¥{{ project.amount }}
+                        </td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'project_detail' project.pk %}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;">詳細</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 20px;">
+                            関連プロジェクトはありません。
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 16px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <a href="{% url 'customer_add' %}?edit={{ customer.pk }}" class="btn btn-primary">
+            <span>✏️</span> 顧客情報を編集する
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_item %}見積を編集: {{ edit_item.estimate_number }}{% else %}見積を新規作成{% endif %}
+{% endblock %}
+{% block page_title %}
+    {% if edit_item %}見積編集{% else %}見積新規作成{% endif %}
+{% endblock %}
+{% block nav_estimates %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+    .form-control {
+        width: 100%;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.15);
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'estimate_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> キャンセルして戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+        {% if edit_item %}見積の編集{% else %}新しい見積パターンの登録{% endif %}
+    </h2>
+    
+    <form method="POST" action="{% url 'estimate_add' %}">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="pk" value="{{ edit_item.pk }}">
+        {% endif %}
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="estimate_number">見積書番号 <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="estimate_number" name="estimate_number" class="form-control" placeholder="例: EST-2026-0001" required value="{{ edit_item.estimate_number|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="project_id">関連プロジェクト <span style="color: var(--danger);">*</span></label>
+                <select id="project_id" name="project_id" class="form-control" required>
+                    <option value="" disabled selected>プロジェクトを選択してください</option>
+                    {% for project in projects %}
+                    <option value="{{ project.pk }}" {% if edit_item.project_id == project.pk %}selected{% endif %}>{{ project.project_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="pattern_name">パターン名 (例: 松プラン、竹プラン、標準)</label>
+                <input type="text" id="pattern_name" name="pattern_name" class="form-control" placeholder="例: 標準プラン" value="{{ edit_item.pattern_name|default:'標準' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="title">見積件名 <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="例: Webシステム構築およびデザイン制作" required value="{{ edit_item.title|default:'' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="status">見積ステータス</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="作成中" {% if edit_item.status == "作成中" %}selected{% endif %}>作成中</option>
+                    <option value="提示済" {% if edit_item.status == "提示済" %}selected{% endif %}>提示済</option>
+                    <option value="受注" {% if edit_item.status == "受注" %}selected{% endif %}>受注</option>
+                    <option value="失注" {% if edit_item.status == "失注" %}selected{% endif %}>失注</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="tax_rate">消費税率 (%)</label>
+                <input type="number" id="tax_rate" name="tax_rate" class="form-control" min="0" max="100" value="{{ edit_item.tax_rate|default:'10' }}">
+            </div>
+        </div>
+
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--accent); margin: 32px 0 16px 0; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;">金額と利益率シミュレーション</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="subtotal">税抜合計売上 (PQ)</label>
+                <input type="number" id="subtotal" name="subtotal" class="form-control" placeholder="0" value="{{ edit_item.subtotal|default:'0' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="tax_amount">消費税額</label>
+                <input type="number" id="tax_amount" name="tax_amount" class="form-control" placeholder="0" value="{{ edit_item.tax_amount|default:'0' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="total_amount">税込合計売上</label>
+                <input type="number" id="total_amount" name="total_amount" class="form-control" placeholder="0" value="{{ edit_item.total_amount|default:'0' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="total_cost">合計変動費 (VQ)</label>
+                <input type="number" id="total_cost" name="total_cost" class="form-control" placeholder="0" value="{{ edit_item.total_cost|default:'0' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="mq_amount">限界利益額 (MQ)</label>
+                <input type="number" id="mq_amount" name="mq_amount" class="form-control" placeholder="0" value="{{ edit_item.mq_amount|default:'0' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="mq_rate">限界利益率 (%)</label>
+                <input type="number" id="mq_rate" name="mq_rate" class="form-control" step="0.01" placeholder="0.00" value="{{ edit_item.mq_rate|default:'0.00' }}">
+            </div>
+        </div>
+        
+        <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span> {% if edit_item %}変更を保存{% else %}見積を登録する{% endif %}
+            </button>
+            <a href="{% url 'estimate_list' %}" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

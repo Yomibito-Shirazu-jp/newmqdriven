@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}勘定科目マスタ一覧{% endblock %}
+{% block page_title %}勘定科目設定{% endblock %}
+{% block nav_settings %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">勘定科目マスタ</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">仕訳伝票や決算書の作成で使用される勘定科目コード、科目名、区分を設定します。</p>
+    </div>
+    <a href="{% url 'account_item_add' %}" class="btn btn-primary">
+        <span>➕</span> 勘定科目を追加
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>科目コード</th>
+                <th>勘定科目名</th>
+                <th>区分 / 分類</th>
+                <th>ステータス</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td style="font-family: var(--font-display); font-weight: 600; color: var(--primary);">{{ item.code }}</td>
+                <td style="font-weight: 600;">{{ item.name }}</td>
+                <td>
+                    <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary);">
+                        {{ item.account_type }}
+                    </span>
+                </td>
+                <td>
+                    {% if item.is_active %}
+                    <span class="badge badge-success">有効</span>
+                    {% else %}
+                    <span class="badge badge-danger">無効</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'account_item_detail' item.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'account_item_add' %}?edit={{ item.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されている勘定科目がありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

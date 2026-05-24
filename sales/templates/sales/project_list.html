@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}プロジェクト一覧{% endblock %}
+{% block page_title %}プロジェクト管理{% endblock %}
+{% block nav_projects %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">進行プロジェクト一覧</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">各営業プロジェクトの売上(PQ)、変動費(VQ)、ステータスの追跡を行います。</p>
+    </div>
+    <a href="{% url 'project_add' %}" class="btn btn-primary">
+        <span>➕</span> 新規プロジェクト
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>コード</th>
+                <th>プロジェクト名</th>
+                <th>顧客名</th>
+                <th>ステータス</th>
+                <th style="text-align: right;">売上高 (PQ)</th>
+                <th style="text-align: right;">変動費 (VQ)</th>
+                <th>担当営業</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in page_obj %}
+            <tr>
+                <td style="font-family: var(--font-display); font-weight: 600; color: var(--primary);">{{ project.project_code|default:"-" }}</td>
+                <td style="font-weight: 500;">{{ project.project_name }}</td>
+                <td>{{ project.customer.customer_name }}</td>
+                <td>
+                    {% if project.status == "完了" or project.status == "completed" %}
+                    <span class="badge badge-success">完了</span>
+                    {% elif project.status == "進行中" or project.status == "active" %}
+                    <span class="badge badge-warning">進行中</span>
+                    {% else %}
+                    <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary);">{{ project.status }}</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--accent);">
+                    ¥{{ project.amount }}
+                </td>
+                <td style="text-align: right; font-family: var(--font-display); font-weight: 600; color: var(--text-secondary);">
+                    ¥{{ project.total_cost }}
+                </td>
+                <td>{{ project.sales_user.username|default:"-" }}</td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'project_detail' project.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'project_add' %}?edit={{ project.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されているプロジェクトがありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">前へ</a>
+    {% endif %}
+    
+    <span style="display: flex; align-items: center; padding: 0 16px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text-secondary);">
+        ページ {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">次へ</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

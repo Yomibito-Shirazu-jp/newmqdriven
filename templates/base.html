@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MQdriven{% endblock %} | MQdriven Portal</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Style Sheet -->
+    <style>
+        :root {
+            --font-display: 'Outfit', sans-serif;
+            --font-sans: 'Inter', sans-serif;
+            
+            /* Sleek Dark Mode Theme Palette */
+            --bg-base: hsl(220, 25%, 8%);
+            --bg-surface: hsl(220, 22%, 13%);
+            --bg-surface-elevated: hsl(220, 20%, 18%);
+            
+            --primary: hsl(200, 100%, 55%);
+            --primary-gradient: linear-gradient(135deg, hsl(200, 100%, 55%) 0%, hsl(260, 95%, 68%) 100%);
+            --accent: hsl(260, 95%, 68%);
+            --success: hsl(142, 72%, 45%);
+            --warning: hsl(38, 92%, 50%);
+            --danger: hsl(350, 89%, 60%);
+            
+            --text-primary: hsl(0, 0%, 98%);
+            --text-secondary: hsl(220, 15%, 70%);
+            --text-muted: hsl(220, 10%, 48%);
+            
+            --border-subtle: hsla(0, 0%, 100%, 0.08);
+            --border-active: hsla(0, 0%, 100%, 0.16);
+            --glass-bg: hsla(220, 22%, 13%, 0.7);
+            --glass-border: hsla(0, 0%, 100%, 0.06);
+            
+            --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+            --shadow-md: 0 12px 20px -8px rgba(0, 0, 0, 0.7);
+            --shadow-lg: 0 20px 40px -12px rgba(0, 0, 0, 0.8);
+            
+            --sidebar-width: 280px;
+            --header-height: 72px;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Container */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-brand-text {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 24px 16px;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .menu-category {
+            font-family: var(--font-display);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin: 24px 0 10px 12px;
+        }
+
+        .menu-category:first-child {
+            margin-top: 0;
+        }
+
+        .menu-item a {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .menu-item a:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateX(4px);
+        }
+
+        .menu-item.active a {
+            color: var(--text-primary);
+            background: var(--primary-gradient);
+            box-shadow: 0 4px 15px -4px hsla(200, 100%, 55%, 0.4);
+        }
+
+        /* Main Content Wrapper */
+        .wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* Top Header */
+        .header {
+            height: var(--header-height);
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .header-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 10px;
+        }
+
+        /* Page Content Area */
+        .content {
+            padding: 32px;
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        /* Sleek Cards & Container Panels */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 24px;
+        }
+
+        .card:hover {
+            border-color: var(--border-active);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        /* Common Styling Utilities */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px -4px hsla(200, 100%, 55%, 0.4);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px -4px hsla(200, 100%, 55%, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--border-active);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: hsla(142, 72%, 45%, 0.15);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: hsla(38, 92%, 50%, 0.15);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: hsla(350, 89%, 60%, 0.15);
+            color: var(--danger);
+        }
+
+        /* Modern Tables */
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .table th {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 16px 20px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .wrapper {
+                margin-left: 0;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Unified Premium Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="sidebar-brand-text">MQdriven</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="menu-item {% block nav_dashboard %}{% endblock %}">
+                <a href="{% url 'dashboard_index' %}">
+                    <span>📊</span>&nbsp;&nbsp;ダッシュボード
+                </a>
+            </li>
+            
+            <div class="menu-category">営業管理</div>
+            <li class="menu-item {% block nav_customers %}{% endblock %}">
+                <a href="{% url 'customer_list' %}">
+                    <span>👥</span>&nbsp;&nbsp;顧客マスタ
+                </a>
+            </li>
+            <li class="menu-item {% block nav_leads %}{% endblock %}">
+                <a href="{% url 'lead_list' %}">
+                    <span>🎯</span>&nbsp;&nbsp;リード管理
+                </a>
+            </li>
+            <li class="menu-item {% block nav_projects %}{% endblock %}">
+                <a href="{% url 'project_list' %}">
+                    <span>💼</span>&nbsp;&nbsp;案件管理
+                </a>
+            </li>
+            <li class="menu-item {% block nav_estimates %}{% endblock %}">
+                <a href="{% url 'estimate_list' %}">
+                    <span>📄</span>&nbsp;&nbsp;見積管理
+                </a>
+            </li>
+            <li class="menu-item {% block nav_analysis %}{% endblock %}">
+                <a href="{% url 'mq_analysis' %}">
+                    <span>📈</span>&nbsp;&nbsp;MQ多次元分析
+                </a>
+            </li>
+
+            <div class="menu-category">会計管理</div>
+            <li class="menu-item {% block nav_invoices %}{% endblock %}">
+                <a href="{% url 'invoice_list' %}">
+                    <span>🧾</span>&nbsp;&nbsp;請求書管理
+                </a>
+            </li>
+            <li class="menu-item {% block nav_journal_entries %}{% endblock %}">
+                <a href="{% url 'journal_entry_list' %}">
+                    <span>📖</span>&nbsp;&nbsp;仕訳管理
+                </a>
+            </li>
+            <li class="menu-item {% block nav_payment_recipients %}{% endblock %}">
+                <a href="{% url 'payment_recipient_list' %}">
+                    <span>🏦</span>&nbsp;&nbsp;振込先管理
+                </a>
+            </li>
+
+            <div class="menu-category">ワークフロー</div>
+            <li class="menu-item {% block nav_applications %}{% endblock %}">
+                <a href="{% url 'application_list' %}">
+                    <span>✍️</span>&nbsp;&nbsp;申請申請
+                </a>
+            </li>
+            <li class="menu-item {% block nav_approval_routes %}{% endblock %}">
+                <a href="{% url 'approval_route_list' %}">
+                    <span>🛣️</span>&nbsp;&nbsp;承認ルート設定
+                </a>
+            </li>
+
+            <div class="menu-category">マスタ設定</div>
+            <li class="menu-item {% block nav_account_items %}{% endblock %}">
+                <a href="{% url 'account_item_list' %}">
+                    <span>⚙️</span>&nbsp;&nbsp;勘定科目設定
+                </a>
+            </li>
+
+            <div class="menu-category">AIインサイト</div>
+            <li class="menu-item {% block nav_ai_builder %}{% endblock %}">
+                <a href="{% url 'ai_builder' %}">
+                    <span>✨</span>&nbsp;&nbsp;AI提案書生成
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Content Area Wrapper -->
+    <div class="wrapper">
+        <!-- Sticky Header Bar -->
+        <header class="header">
+            <div class="header-title">
+                {% block page_title %}ホーム{% endblock %}
+            </div>
+            <div class="header-actions">
+                <div class="user-profile">
+                    <div class="user-avatar">{{ request.user.username|slice:":1"|upper }}</div>
+                    <span>{{ request.user.username }}</span>
+                </div>
+                <a href="{% url 'logout' %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-radius: 30px;">
+                    ログアウト
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Dynamic View -->
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% block extra_body %}{% endblock %}
+</body>
+</html>

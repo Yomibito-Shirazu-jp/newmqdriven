@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}顧客一覧{% endblock %}
+{% block page_title %}顧客管理{% endblock %}
+{% block nav_customers %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">顧客マスタ一覧</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">取引のある顧客企業の基本情報や関連プロジェクトの管理を行います。</p>
+    </div>
+    <a href="{% url 'customer_add' %}" class="btn btn-primary">
+        <span>➕</span> 顧客を新規追加
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>顧客名</th>
+                <th>業種</th>
+                <th>連絡先メール</th>
+                <th>電話番号</th>
+                <th>住所</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in page_obj %}
+            <tr>
+                <td style="font-weight: 600; color: var(--primary);">{{ customer.customer_name }}</td>
+                <td>
+                    <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary);">
+                        {{ customer.industry|default:"未分類" }}
+                    </span>
+                </td>
+                <td style="font-family: var(--font-display);">{{ customer.contact_email|default:"-" }}</td>
+                <td style="font-family: var(--font-display);">{{ customer.contact_phone|default:"-" }}</td>
+                <td>{{ customer.address|default:"-" }}</td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'customer_add' %}?edit={{ customer.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されている顧客がありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination component -->
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">前へ</a>
+    {% endif %}
+    
+    <span style="display: flex; align-items: center; padding: 0 16px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text-secondary);">
+        ページ {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">次へ</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

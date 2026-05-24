@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}支払先一覧{% endblock %}
+{% block page_title %}仕入・支払先管理{% endblock %}
+{% block nav_payment_recipients %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">支払先・仕入先企業一覧</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">外注先、仕入ベンダーなどの銀行口座情報、連絡先、メールアドレスの一元管理を行います。</p>
+    </div>
+    <a href="{% url 'payment_recipient_add' %}" class="btn btn-primary">
+        <span>➕</span> 支払先を新規追加
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>支払先名</th>
+                <th>担当者</th>
+                <th>連絡先情報</th>
+                <th>銀行名 / 支店名</th>
+                <th>口座種別</th>
+                <th>口座番号</th>
+                <th>口座名義</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for recipient in page_obj %}
+            <tr>
+                <td style="font-weight: 600; color: var(--primary);">{{ recipient.name }}</td>
+                <td>{{ recipient.contact_person|default:"-" }}</td>
+                <td style="font-family: var(--font-display); font-size: 13px;">
+                    <div>{{ recipient.email|default:"-" }}</div>
+                    <div>{{ recipient.phone|default:"-" }}</div>
+                </td>
+                <td>{{ recipient.bank_name|default:"-" }} / {{ recipient.branch_name|default:"-" }}</td>
+                <td>{{ recipient.account_type|default:"-" }}</td>
+                <td style="font-family: var(--font-display);">{{ recipient.account_number|default:"-" }}</td>
+                <td>{{ recipient.account_holder|default:"-" }}</td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'payment_recipient_detail' recipient.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'payment_recipient_add' %}?edit={{ recipient.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されている支払先がありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">前へ</a>
+    {% endif %}
+    
+    <span style="display: flex; align-items: center; padding: 0 16px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text-secondary);">
+        ページ {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">次へ</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

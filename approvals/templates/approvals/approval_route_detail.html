@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}承認ルート詳細: {{ route.name }}{% endblock %}
+{% block page_title %}承認ルート詳細{% endblock %}
+{% block nav_settings %}active{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'approval_route_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> 承認ルート一覧に戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; margin-bottom: 24px;">
+        <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+            {{ route.name }}
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">設定日: {{ route.created_at|date:"Y年m月d日" }}</p>
+    </div>
+    
+    <div style="margin-bottom: 32px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 24px; border-radius: var(--radius-sm);">
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+            📊 ルート定義ステップ構造 (JSON)
+        </h3>
+        <pre style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: var(--radius-sm); font-family: monospace; font-size: 13px; color: var(--text-primary); overflow-x: auto; white-space: pre-wrap; line-height: 1.5;">{{ route.route_data }}</pre>
+    </div>
+    
+    <div style="display: flex; gap: 16px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <a href="{% url 'approval_route_add' %}?edit={{ route.pk }}" class="btn btn-primary">
+            <span>✏️</span> 承認ルートを編集する
+        </a>
+    </div>
+</div>
+{% endblock %}

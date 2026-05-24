@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}リード一覧{% endblock %}
+{% block page_title %}リード管理{% endblock %}
+{% block nav_leads %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">営業リード一覧</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">見込み顧客(リード)の獲得経路、確度、スコア、AI調査結果の追跡を行います。</p>
+    </div>
+    <a href="{% url 'lead_add' %}" class="btn btn-primary">
+        <span>➕</span> リードを新規追加
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>氏名 / 会社名</th>
+                <th>連絡先</th>
+                <th>ステータス</th>
+                <th style="text-align: right;">予想案件額</th>
+                <th>リードスコア</th>
+                <th>担当者</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lead in page_obj %}
+            <tr>
+                <td>
+                    <div style="font-weight: 600; color: var(--primary);">{{ lead.name|default:"-" }}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">{{ lead.company|default:"個人顧客" }}</div>
+                </td>
+                <td style="font-family: var(--font-display); font-size: 13px;">
+                    <div>{{ lead.email|default:"-" }}</div>
+                    <div>{{ lead.phone|default:"-" }}</div>
+                </td>
+                <td>
+                    {% if lead.status == "成約" %}
+                    <span class="badge badge-success">成約</span>
+                    {% elif lead.status == "失注" %}
+                    <span class="badge badge-danger">失注</span>
+                    {% elif lead.status == "アプローチ中" or lead.status == "商談中" %}
+                    <span class="badge badge-warning">対応中</span>
+                    {% else %}
+                    <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary);">{{ lead.status }}</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--accent);">
+                    ¥{{ lead.estimated_value|default:"0" }}
+                </td>
+                <td style="font-family: var(--font-display); font-weight: 600; text-align: center;">
+                    {{ lead.lead_score }}
+                </td>
+                <td>{{ lead.assigned_to.username|default:"未割当" }}</td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'lead_detail' lead.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'lead_add' %}?edit={{ lead.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されているリードがありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">前へ</a>
+    {% endif %}
+    
+    <span style="display: flex; align-items: center; padding: 0 16px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text-secondary);">
+        ページ {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">次へ</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

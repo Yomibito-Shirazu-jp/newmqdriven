@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_item %}プロジェクトを編集: {{ edit_item.project_name }}{% else %}プロジェクトを新規登録{% endif %}
+{% endblock %}
+{% block page_title %}
+    {% if edit_item %}プロジェクト編集{% else %}プロジェクト新規登録{% endif %}
+{% endblock %}
+{% block nav_projects %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+    .form-control {
+        width: 100%;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.15);
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'project_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> キャンセルして戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+        {% if edit_item %}プロジェクトの編集{% else %}新しい営業プロジェクトの登録{% endif %}
+    </h2>
+    
+    <form method="POST" action="{% url 'project_add' %}">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="pk" value="{{ edit_item.pk }}">
+        {% endif %}
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="project_code">プロジェクトコード</label>
+                <input type="text" id="project_code" name="project_code" class="form-control" placeholder="例: PRJ-2026-99" value="{{ edit_item.project_code|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="customer_id">対象顧客名 <span style="color: var(--danger);">*</span></label>
+                <select id="customer_id" name="customer_id" class="form-control" required>
+                    <option value="" disabled selected>顧客を選択してください</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.pk }}" {% if edit_item.customer_id == customer.pk %}selected{% endif %}>{{ customer.customer_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="project_name">プロジェクト名/案件名 <span style="color: var(--danger);">*</span></label>
+            <input type="text" id="project_name" name="project_name" class="form-control" placeholder="例: 新規Webサイトリニューアル案件" required value="{{ edit_item.project_name|default:'' }}">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="sales_user_id">担当営業</label>
+                <select id="sales_user_id" name="sales_user_id" class="form-control">
+                    <option value="" disabled selected>営業担当者を選択してください</option>
+                    {% for user in users %}
+                    <option value="{{ user.pk }}" {% if edit_item.sales_user_id == user.pk %}selected{% endif %}>{{ user.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="status">進行状況/ステータス</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="進行中" {% if edit_item.status == "進行中" %}selected{% endif %}>進行中</option>
+                    <option value="保留" {% if edit_item.status == "保留" %}selected{% endif %}>保留</option>
+                    <option value="完了" {% if edit_item.status == "完了" %}selected{% endif %}>完了</option>
+                    <option value="キャンセル" {% if edit_item.status == "キャンセル" %}selected{% endif %}>キャンセル</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="delivery_date">納品希望日</label>
+            <input type="date" id="delivery_date" name="delivery_date" class="form-control" value="{{ edit_item.delivery_date|date:'Y-m-d'|default:'' }}">
+        </div>
+
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--primary); margin: 32px 0 16px 0; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;">金額・MQ概要</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="amount">合計売上高 (PQ)</label>
+                <input type="number" id="amount" name="amount" class="form-control" placeholder="0" value="{{ edit_item.amount|default:'0' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="total_cost">合計変動費 (VQ)</label>
+                <input type="number" id="total_cost" name="total_cost" class="form-control" placeholder="0" value="{{ edit_item.total_cost|default:'0' }}">
+            </div>
+        </div>
+        
+        <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span> {% if edit_item %}変更を保存{% else %}プロジェクトを登録する{% endif %}
+            </button>
+            <a href="{% url 'project_list' %}" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

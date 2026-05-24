@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}ワークフロー申請一覧{% endblock %}
+{% block page_title %}稟議申請ワークフロー{% endblock %}
+{% block nav_approvals %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">稟議・申請ワークフロー一覧</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">社内経費申請、見積・価格査定申請、新規取引開始稟議などの進捗状況を追跡・承認処理します。</p>
+    </div>
+    <a href="{% url 'application_add' %}" class="btn btn-primary">
+        <span>➕</span> 新規起案申請
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>申請種別</th>
+                <th>起案者</th>
+                <th>申請日</th>
+                <th>ステータス</th>
+                <th>会計処理ステータス</th>
+                <th>現在ステップ / 承認ルート</th>
+                <th>最終承認者</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in page_obj %}
+            <tr>
+                <td>
+                    <div style="font-weight: 600; color: var(--primary);">{{ app.application_code.name }}</div>
+                </td>
+                <td style="font-weight: 500;">{{ app.applicant.username }}</td>
+                <td style="font-family: var(--font-display); font-size: 13px;">{{ app.submitted_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                <td>
+                    {% if app.status == "承認済" or app.status == "approved" %}
+                    <span class="badge badge-success">承認済</span>
+                    {% elif app.status == "却下" or app.status == "rejected" %}
+                    <span class="badge badge-danger">却下</span>
+                    {% elif app.status == "作成中" or app.status == "draft" %}
+                    <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary);">作成中</span>
+                    {% else %}
+                    <span class="badge badge-warning">{{ app.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if app.accounting_status == "処理済" %}
+                    <span class="badge badge-success">処理済</span>
+                    {% else %}
+                    <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-secondary);">{{ app.accounting_status|default:"未処理" }}</span>
+                    {% endif %}
+                </td>
+                <td style="font-size: 13px;">
+                    <div>ステップ {{ app.current_level }}</div>
+                    <div style="font-size: 11px; color: var(--text-secondary);">ルート: {{ app.approval_route.name }}</div>
+                </td>
+                <td>{{ app.approver.username|default:"-" }}</td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'application_detail' app.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'application_add' %}?edit={{ app.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されている申請がありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">前へ</a>
+    {% endif %}
+    
+    <span style="display: flex; align-items: center; padding: 0 16px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text-secondary);">
+        ページ {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">次へ</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

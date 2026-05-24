@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}見積一覧{% endblock %}
+{% block page_title %}見積管理{% endblock %}
+{% block nav_estimates %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">営業見積書一覧</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">プロジェクトごとの複数見積パターン、MQ限界利益率のシミュレーションと管理を行います。</p>
+    </div>
+    <a href="{% url 'estimate_add' %}" class="btn btn-primary">
+        <span>➕</span> 見積を新規作成
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>見積番号</th>
+                <th>パターン</th>
+                <th>件名 / プロジェクト名</th>
+                <th>ステータス</th>
+                <th style="text-align: right;">売上高 (PQ)</th>
+                <th style="text-align: right;">限界利益 (MQ)</th>
+                <th>利益率</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for estimate in page_obj %}
+            <tr>
+                <td style="font-family: var(--font-display); font-weight: 600; color: var(--primary);">{{ estimate.estimate_number|default:"-" }}</td>
+                <td>{{ estimate.pattern_name|default:"標準" }}</td>
+                <td>
+                    <div style="font-weight: 500;">{{ estimate.title }}</div>
+                    <div style="font-size: 11px; color: var(--text-secondary);">プロジェクト: {{ estimate.project.project_name }}</div>
+                </td>
+                <td>
+                    {% if estimate.status == "受注" or estimate.status == "approved" %}
+                    <span class="badge badge-success">受注</span>
+                    {% elif estimate.status == "失注" %}
+                    <span class="badge badge-danger">失注</span>
+                    {% else %}
+                    <span class="badge badge-warning">{{ estimate.status }}</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--text-primary);">
+                    ¥{{ estimate.subtotal }}
+                </td>
+                <td style="text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--accent);">
+                    ¥{{ estimate.mq_amount }}
+                </td>
+                <td style="font-family: var(--font-display); font-weight: 600; text-align: center; color: var(--primary);">
+                    {{ estimate.mq_rate }}%
+                </td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'estimate_detail' estimate.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'estimate_add' %}?edit={{ estimate.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されている見積がありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">前へ</a>
+    {% endif %}
+    
+    <span style="display: flex; align-items: center; padding: 0 16px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text-secondary);">
+        ページ {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 8px 16px;">次へ</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

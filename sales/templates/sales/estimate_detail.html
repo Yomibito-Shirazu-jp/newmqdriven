@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}見積詳細: {{ estimate.estimate_number }}{% endblock %}
+{% block page_title %}見積書詳細{% endblock %}
+{% block nav_estimates %}active{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'estimate_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> 見積一覧に戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 950px;">
+    <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+                {{ estimate.title }}
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 14px;">対象プロジェクト: {{ estimate.project.project_name }}</p>
+        </div>
+        <div>
+            {% if estimate.status == "受注" or estimate.status == "approved" %}
+            <span class="badge badge-success" style="font-size: 14px; padding: 6px 16px;">受注</span>
+            {% elif estimate.status == "失注" %}
+            <span class="badge badge-danger" style="font-size: 14px; padding: 6px 16px;">失注</span>
+            {% else %}
+            <span class="badge badge-warning" style="font-size: 14px; padding: 6px 16px;">{{ estimate.status }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 32px; background: rgba(0,0,0,0.15); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">見積書番号</label>
+            <div style="font-size: 16px; font-family: var(--font-display); font-weight: 700; color: var(--primary);">{{ estimate.estimate_number }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">見積パターン名</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ estimate.pattern_name|default:"標準" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">作成日</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ estimate.created_at|date:"Y年m月d日" }}</div>
+        </div>
+    </div>
+
+    <!-- MQ analysis metrics card -->
+    <div style="margin-bottom: 32px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 24px; border-radius: var(--radius-sm);">
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+            📊 この見積パターンの限界利益 (MQ) シミュレーション
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;">
+            <div>
+                <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">売上 (PQ) 税込</label>
+                <div style="font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--text-primary);">¥{{ estimate.total_amount }}</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">限界利益 (MQ)</label>
+                <div style="font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--accent);">¥{{ estimate.mq_amount }}</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">限界利益率</label>
+                <div style="font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--primary);">{{ estimate.mq_rate }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estimate Items -->
+    <div style="margin-bottom: 32px;">
+        <h3 style="font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">見積内訳明細</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>品名・内訳</th>
+                        <th style="text-align: right;">数量</th>
+                        <th>単位</th>
+                        <th style="text-align: right;">販売単価</th>
+                        <th style="text-align: right;">変動仕入単価</th>
+                        <th style="text-align: right;">売上金額 (PQ)</th>
+                        <th style="text-align: right;">仕入金額 (VQ)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td style="font-weight: 500;">
+                            <div>{{ item.item_name }}</div>
+                            {% if item.description %}
+                            <div style="font-size: 11px; color: var(--text-secondary);">{{ item.description }}</div>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; font-family: var(--font-display);">{{ item.quantity }}</td>
+                        <td>{{ item.unit|default:"-" }}</td>
+                        <td style="text-align: right; font-family: var(--font-display);">¥{{ item.unit_price }}</td>
+                        <td style="text-align: right; font-family: var(--font-display); color: var(--text-secondary);">¥{{ item.cost_price }}</td>
+                        <td style="text-align: right; font-family: var(--font-display); font-weight: 600;">¥{{ item.amount }}</td>
+                        <td style="text-align: right; font-family: var(--font-display); color: var(--text-secondary);">¥{{ item.total_cost }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 20px;">
+                            明細行がありません。
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 16px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <a href="{% url 'estimate_add' %}?edit={{ estimate.pk }}" class="btn btn-primary">
+            <span>✏️</span> 見積情報を編集する
+        </a>
+    </div>
+</div>
+{% endblock %}

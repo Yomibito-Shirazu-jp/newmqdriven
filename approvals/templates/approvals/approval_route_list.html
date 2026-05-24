@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}承認ルート一覧{% endblock %}
+{% block page_title %}承認経路設定{% endblock %}
+{% block nav_settings %}active{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <div>
+        <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 4px;">ワークフロー承認ルート</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">各申請フォームに適応する複数承認ステップ経路を設定します。</p>
+    </div>
+    <a href="{% url 'approval_route_add' %}" class="btn btn-primary">
+        <span>➕</span> 承認ルートを追加
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>承認ルート名</th>
+                <th>ステップ経路設定 (JSON)</th>
+                <th>作成日</th>
+                <th style="text-align: right;">アクション</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for route in items %}
+            <tr>
+                <td style="font-family: var(--font-display); font-weight: 600; color: var(--primary);">{{ route.id }}</td>
+                <td style="font-weight: 600;">{{ route.name }}</td>
+                <td style="font-family: monospace; font-size: 12px; max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary);">
+                    {{ route.route_data }}
+                </td>
+                <td style="font-family: var(--font-display); font-size: 13px;">{{ route.created_at|date:"Y-m-d" }}</td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="{% url 'approval_route_detail' route.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">詳細</a>
+                    <a href="{% url 'approval_route_add' %}?edit={{ route.pk }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; border-color: rgba(255,255,255,0.15);">編集</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 32px;">
+                    登録されている承認ルートがありません。
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}ダッシュボード{% endblock %}
+{% block page_title %}全体ダッシュボード{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+    .metric-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(0, 172, 238, 0.3);
+    }
+    .metric-card:hover::before {
+        opacity: 1;
+    }
+    .metric-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 12px;
+    }
+    .metric-value {
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+    .metric-change {
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .metric-change.positive {
+        color: var(--success);
+    }
+    
+    .chart-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+    @media (max-width: 900px) {
+        .chart-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="card" style="background: linear-gradient(135deg, rgba(0, 172, 238, 0.1) 0%, rgba(235, 94, 40, 0.05) 100%); border-color: rgba(0, 172, 238, 0.2); position: relative; overflow: hidden; margin-bottom: 32px;">
+    <div style="position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(0, 172, 238, 0.15) 0%, transparent 70%); pointer-events: none; border-radius: 50%;"></div>
+    <div style="position: absolute; left: 10%; bottom: -50px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(235, 94, 40, 0.08) 0%, transparent 70%); pointer-events: none; border-radius: 50%;"></div>
+    
+    <h1 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+        <span>🚀</span> MQ-Driven ERP へようこそ、{{ request.user.username }} さん
+    </h1>
+    <p style="color: var(--text-secondary); max-width: 600px; font-size: 14px; line-height: 1.6; margin: 0;">
+        Supabaseから完璧に移行された本番データに基づき、会社全体の限界利益（MQ）、営業プロジェクト、稟議申請状況をリアルタイムに集計・可視化しています。
+    </p>
+</div>
+
+<!-- Quick Statistics KPI Grid -->
+<div class="grid">
+    <div class="metric-card">
+        <div class="metric-title">限界利益額 (MQ)</div>
+        <div class="metric-value" style="color: var(--accent);">¥{{ total_mq|default:"0" }}</div>
+        <div class="metric-change positive">
+            <span>📈</span> 利益率: {{ mq_rate }}%
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-title">総売上高 (PQ)</div>
+        <div class="metric-value">¥{{ total_pq|default:"0" }}</div>
+        <div class="metric-change" style="color: var(--text-secondary);">
+            <span>💰</span> 全プロジェクト総和
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-title">総変動費 (VQ)</div>
+        <div class="metric-value" style="color: var(--text-secondary);">¥{{ total_vq|default:"0" }}</div>
+        <div class="metric-change" style="color: var(--text-secondary);">
+            <span>📉</span> 外注仕入等コスト
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-title">プロジェクト件数</div>
+        <div class="metric-value" style="color: var(--primary);">{{ total_projects }}</div>
+        <div class="metric-change positive">
+            <span>⚡</span> アクティブに進行中
+        </div>
+    </div>
+</div>
+
+<!-- Second KPI Grid -->
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div class="card" style="margin: 0; display: flex; align-items: center; gap: 16px; padding: 20px;">
+        <div style="font-size: 32px; background: rgba(0, 172, 238, 0.1); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); border: 1px solid rgba(0, 172, 238, 0.2);">
+            👤
+        </div>
+        <div>
+            <div style="font-size: 12px; color: var(--text-secondary); font-weight: 600;">見込み顧客 (リード)</div>
+            <div style="font-family: var(--font-display); font-size: 24px; font-weight: 800;">{{ total_leads }} 件</div>
+        </div>
+    </div>
+    
+    <div class="card" style="margin: 0; display: flex; align-items: center; gap: 16px; padding: 20px;">
+        <div style="font-size: 32px; background: rgba(235, 94, 40, 0.1); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); border: 1px solid rgba(235, 94, 40, 0.2);">
+            📄
+        </div>
+        <div>
+            <div style="font-size: 12px; color: var(--text-secondary); font-weight: 600;">請求発行数</div>
+            <div style="font-family: var(--font-display); font-size: 24px; font-weight: 800;">{{ total_invoices }} 件</div>
+        </div>
+    </div>
+</div>
+
+<div class="chart-container">
+    <div class="card" style="margin: 0;">
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+            📊 限界利益 MQ シミュレーションチャート (構成比)
+        </h3>
+        
+        <!-- Interactive visual breakdown chart using HTML/CSS -->
+        <div style="margin-top: 32px;">
+            <div style="display: flex; height: 40px; border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border-subtle);">
+                {% if mq_rate > 0 %}
+                <div style="width: {{ mq_rate }}%; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">
+                    MQ: {{ mq_rate }}%
+                </div>
+                <div style="width: {{ vq_rate }}%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 12px;">
+                    VQ (変動費)
+                </div>
+                {% else %}
+                <div style="width: 100%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 12px;">
+                    限界利益シミュレーション値なし
+                </div>
+                {% endif %}
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; color: var(--text-secondary); font-weight: 600;">
+                <span>👈 限界利益 (会社に残る儲け)</span>
+                <span>変動費仕入等コスト 👉</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 40px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+            <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary);">💡 ERPの戦略的活用アドバイス</h4>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 0;">
+                現在の限界利益率は <strong style="color: var(--primary);">{{ mq_rate }}%</strong> です。会社全体の固定費(F)を回収し、純利益(G)を最大化するために、営業プロジェクトのPQアップおよびVQ低減を図ってください。
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Navigation Shortcuts -->
+    <div class="card" style="margin: 0; background: var(--bg-surface-elevated);">
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 20px;">⚡ クイックリンク</h3>
+        <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 12px;">
+            <li>
+                <a href="{% url 'project_list' %}" class="btn btn-secondary" style="width: 100%; text-align: left; justify-content: flex-start; padding: 12px 16px;">
+                    📂 プロジェクト一覧
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'estimate_list' %}" class="btn btn-secondary" style="width: 100%; text-align: left; justify-content: flex-start; padding: 12px 16px;">
+                    📊 見積書一覧
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'invoice_list' %}" class="btn btn-secondary" style="width: 100%; text-align: left; justify-content: flex-start; padding: 12px 16px;">
+                    🧾 売上請求一覧
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'application_list' %}" class="btn btn-secondary" style="width: 100%; text-align: left; justify-content: flex-start; padding: 12px 16px;">
+                    📝 稟議申請一覧
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

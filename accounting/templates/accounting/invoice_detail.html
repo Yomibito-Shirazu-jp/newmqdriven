@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}請求書詳細: {{ invoice.invoice_code }}{% blockend %}
+{% block title %}請求書詳細: {{ invoice.invoice_code }}{% endblock %}
+{% block page_title %}請求書詳細{% endblock %}
+{% block nav_invoices %}active{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'invoice_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> 請求書一覧に戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 900px;">
+    <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+                請求書: {{ invoice.invoice_code }}
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 14px;">対象顧客: {{ invoice.customer.customer_name }}</p>
+        </div>
+        <div>
+            {% if invoice.status == "入金済" or invoice.status == "paid" %}
+            <span class="badge badge-success" style="font-size: 14px; padding: 6px 16px;">入金済</span>
+            {% elif invoice.status == "未入金" or invoice.status == "unpaid" %}
+            <span class="badge badge-danger" style="font-size: 14px; padding: 6px 16px;">未入金</span>
+            {% else %}
+            <span class="badge badge-warning" style="font-size: 14px; padding: 6px 16px;">{{ invoice.status }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 32px; background: rgba(0,0,0,0.15); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">請求日</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ invoice.invoice_date|date:"Y年m月d日" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">支払期日</label>
+            <div style="font-size: 16px; font-weight: 600; color: var(--danger);">{{ invoice.due_date|date:"Y年m月d日" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">インボイス登録番号</label>
+            <div style="font-size: 16px; font-family: var(--font-display); font-weight: 700; color: var(--primary);">{{ invoice.registration_number|default:"-" }}</div>
+        </div>
+    </div>
+
+    <!-- Amount Summary -->
+    <div style="margin-bottom: 32px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 24px; border-radius: var(--radius-sm);">
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+            💰 請求金額内訳
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;">
+            <div>
+                <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">税抜金額</label>
+                <div style="font-family: var(--font-display); font-size: 20px; font-weight: 700;">¥{{ invoice.subtotal_amount }}</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">消費税額 (10%)</label>
+                <div style="font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text-secondary);">¥{{ invoice.tax_amount }}</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">税込合計金額</label>
+                <div style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--accent);">¥{{ invoice.total_amount }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OCR details -->
+    {% if invoice.image_no or invoice.vendor_name %}
+    <div style="margin-bottom: 32px; background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--border-subtle); padding: 20px; border-radius: var(--radius-sm);">
+        <h3 style="font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">🤖 AI-OCR 読み取りメタデータ</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+                <span style="font-size: 12px; color: var(--text-secondary);">解析画像ID:</span>
+                <code style="font-family: var(--font-display); font-size: 13px; color: var(--text-primary);">{{ invoice.image_no|default:"-" }}</code>
+            </div>
+            <div>
+                <span style="font-size: 12px; color: var(--text-secondary);">請求元名称(OCR検知):</span>
+                <span style="font-size: 14px; font-weight: 600; color: var(--text-primary);">{{ invoice.vendor_name|default:"-" }}</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div style="display: flex; gap: 16px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <a href="{% url 'invoice_add' %}?edit={{ invoice.pk }}" class="btn btn-primary">
+            <span>✏️</span> 請求書情報を編集する
+        </a>
+    </div>
+</div>
+{% endblock %}

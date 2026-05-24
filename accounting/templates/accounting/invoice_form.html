@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_item %}請求書を編集: {{ edit_item.invoice_code }}{% else %}請求書を新規登録{% endif %}
+{% endblock %}
+{% block page_title %}
+    {% if edit_item %}請求書編集{% else %}請求書新規登録{% endif %}
+{% endblock %}
+{% block nav_invoices %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+    .form-control {
+        width: 100%;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.15);
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'invoice_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> キャンセルして戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+        {% if edit_item %}請求情報の編集{% else %}新しい請求書の登録{% endif %}
+    </h2>
+    
+    <form method="POST" action="{% url 'invoice_add' %}">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="pk" value="{{ edit_item.pk }}">
+        {% endif %}
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="invoice_code">請求書番号 <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="invoice_code" name="invoice_code" class="form-control" placeholder="例: INV-2026-0001" required value="{{ edit_item.invoice_code|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="customer_id">顧客名/企業 <span style="color: var(--danger);">*</span></label>
+                <select id="customer_id" name="customer_id" class="form-control" required>
+                    <option value="" disabled selected>対象顧客を選択してください</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.pk }}" {% if edit_item.customer_id == customer.pk %}selected{% endif %}>{{ customer.customer_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="invoice_date">請求日 <span style="color: var(--danger);">*</span></label>
+                <input type="date" id="invoice_date" name="invoice_date" class="form-control" required value="{{ edit_item.invoice_date|date:'Y-m-d'|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="due_date">支払期日 <span style="color: var(--danger);">*</span></label>
+                <input type="date" id="due_date" name="due_date" class="form-control" required value="{{ edit_item.due_date|date:'Y-m-d'|default:'' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="status">ステータス</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="未入金" {% if edit_item.status == "未入金" %}selected{% endif %}>未入金</option>
+                    <option value="入金済" {% if edit_item.status == "入金済" %}selected{% endif %}>入金済</option>
+                    <option value="過入金" {% if edit_item.status == "過入金" %}selected{% endif %}>過入金</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="registration_number">インボイス登録番号 (T+13桁)</label>
+                <input type="text" id="registration_number" name="registration_number" class="form-control" placeholder="例: T1234567890123" value="{{ edit_item.registration_number|default:'' }}">
+            </div>
+        </div>
+
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--primary); margin: 32px 0 16px 0; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;">金額内訳</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="subtotal_amount">税抜金額</label>
+                <input type="number" id="subtotal_amount" name="subtotal_amount" class="form-control" placeholder="0" value="{{ edit_item.subtotal_amount|default:'0' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="tax_amount">消費税額 (10%)</label>
+                <input type="number" id="tax_amount" name="tax_amount" class="form-control" placeholder="0" value="{{ edit_item.tax_amount|default:'0' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="total_amount">税込合計金額</label>
+            <input type="number" id="total_amount" name="total_amount" class="form-control" placeholder="0" value="{{ edit_item.total_amount|default:'0' }}">
+        </div>
+
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--accent); margin: 32px 0 16px 0; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;">🤖 AI-OCR用付随情報</h3>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="vendor_name">請求元名称 (OCR)</label>
+                <input type="text" id="vendor_name" name="vendor_name" class="form-control" placeholder="例: 株式会社サプライヤー" value="{{ edit_item.vendor_name|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="image_no">画像管理ID (OCR)</label>
+                <input type="text" id="image_no" name="image_no" class="form-control" placeholder="例: ocr_img_5587" value="{{ edit_item.image_no|default:'' }}">
+            </div>
+        </div>
+        
+        <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span> {% if edit_item %}変更を保存{% else %}請求書を登録する{% endif %}
+            </button>
+            <a href="{% url 'invoice_list' %}" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

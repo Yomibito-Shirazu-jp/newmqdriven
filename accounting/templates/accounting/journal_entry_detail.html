@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}仕訳詳細: {{ entry.entry_number }}{% blockend %}
+{% block title %}仕訳詳細: {{ entry.entry_number }}{% endblock %}
+{% block page_title %}仕訳伝票詳細{% endblock %}
+{% block nav_journal_entries %}active{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'journal_entry_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> 仕訳伝票一覧に戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 900px;">
+    <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+                仕訳伝票: {{ entry.entry_number|default:"番号未設定" }}
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 14px;">計上日: {{ entry.entry_date|date:"Y年m月d日" }}</p>
+        </div>
+        <div>
+            {% if entry.status == "approved" or entry.status == "確定" %}
+            <span class="badge badge-success" style="font-size: 14px; padding: 6px 16px;">確定</span>
+            {% elif entry.status == "draft" or entry.status == "下書き" %}
+            <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary); font-size: 14px; padding: 6px 16px;">下書き</span>
+            {% else %}
+            <span class="badge badge-warning" style="font-size: 14px; padding: 6px 16px;">{{ entry.status }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 32px; background: rgba(0,0,0,0.15); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;">取引の摘要・メモ</label>
+        <div style="font-size: 15px; font-weight: 500; line-height: 1.6; white-space: pre-wrap;">{{ entry.description }}</div>
+    </div>
+
+    <!-- Double-entry Debit / Credit breakdown table -->
+    <div style="margin-bottom: 32px;">
+        <h3 style="font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">仕訳勘定明細 (複式簿記)</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>借方 勘定科目</th>
+                        <th style="text-align: right;">借方金額 (Debit)</th>
+                        <th>貸方 勘定科目</th>
+                        <th style="text-align: right;">貸方金額 (Credit)</th>
+                        <th>明細摘要</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                    <tr>
+                        {% if line.debit_amount > 0 %}
+                        <td style="font-weight: 600; color: var(--primary);">{{ line.account.name }} ({{ line.account.code }})</td>
+                        <td style="text-align: right; font-family: var(--font-display); font-weight: 700; border-right: 1px solid var(--border-subtle);">¥{{ line.debit_amount }}</td>
+                        {% else %}
+                        <td style="color: var(--text-secondary);">-</td>
+                        <td style="text-align: right; font-family: var(--font-display); color: var(--text-secondary); border-right: 1px solid var(--border-subtle);">¥0</td>
+                        {% endif %}
+                        
+                        {% if line.credit_amount > 0 %}
+                        <td style="font-weight: 600; color: var(--accent);">{{ line.account.name }} ({{ line.account.code }})</td>
+                        <td style="text-align: right; font-family: var(--font-display); font-weight: 700;">¥{{ line.credit_amount }}</td>
+                        {% else %}
+                        <td style="color: var(--text-secondary);">-</td>
+                        <td style="text-align: right; font-family: var(--font-display); color: var(--text-secondary);">¥0</td>
+                        {% endif %}
+                        
+                        <td style="font-size: 12px; color: var(--text-secondary);">{{ line.description|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 20px;">
+                            仕訳行明細がありません。
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <!-- Total row -->
+                    <tr style="background: rgba(255,255,255,0.02); font-weight: 700;">
+                        <td>借方合計</td>
+                        <td style="text-align: right; font-family: var(--font-display); color: var(--primary); border-right: 1px solid var(--border-subtle);">¥{{ entry.total_debit }}</td>
+                        <td>貸方合計</td>
+                        <td style="text-align: right; font-family: var(--font-display); color: var(--accent);">¥{{ entry.total_credit }}</td>
+                        <td style="font-size: 11px; color: var(--text-secondary); font-weight: normal; vertical-align: middle;">
+                            {% if entry.total_debit == entry.total_credit %}
+                            <span style="color: var(--success); font-weight: 600;">⚖️ 貸借バランス一致</span>
+                            {% else %}
+                            <span style="color: var(--danger); font-weight: 600;">⚠️ 貸借不一致</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 16px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <a href="{% url 'journal_entry_add' %}?edit={{ entry.pk }}" class="btn btn-primary">
+            <span>✏️</span> 仕訳伝票を編集する
+        </a>
+    </div>
+</div>
+{% endblock %}

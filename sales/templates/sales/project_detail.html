@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}プロジェクト詳細: {{ project.project_name }}{% endblock %}
+{% block page_title %}プロジェクト詳細{% endblock %}
+{% block nav_projects %}active{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'project_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> プロジェクト一覧に戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 900px;">
+    <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <h2 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+                {{ project.project_name }}
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 14px;">顧客名: {{ project.customer.customer_name }}</p>
+        </div>
+        <div>
+            {% if project.status == "完了" or project.status == "completed" %}
+            <span class="badge badge-success" style="font-size: 14px; padding: 6px 16px;">完了</span>
+            {% elif project.status == "進行中" or project.status == "active" %}
+            <span class="badge badge-warning" style="font-size: 14px; padding: 6px 16px;">進行中</span>
+            {% else %}
+            <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary); font-size: 14px; padding: 6px 16px;">{{ project.status }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 32px; background: rgba(0,0,0,0.15); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;">プロジェクトコード</label>
+            <div style="font-size: 16px; font-family: var(--font-display); font-weight: 700; color: var(--primary);">{{ project.project_code|default:"-" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;">営業担当者</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ project.sales_user.username|default:"未割当" }}</div>
+        </div>
+        <div>
+            <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase;">納品希望日</label>
+            <div style="font-size: 16px; font-weight: 600;">{{ project.delivery_date|default:"未定" }}</div>
+        </div>
+    </div>
+
+    <!-- MQ analysis metrics card -->
+    <div style="margin-bottom: 32px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 24px; border-radius: var(--radius-sm);">
+        <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+            💰 プロジェクトMQ（限界利益）状況
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;">
+            <div>
+                <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">売上高 (PQ)</label>
+                <div style="font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--accent);">¥{{ project.amount }}</div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">変動費 (VQ)</label>
+                <div style="font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--text-primary);">¥{{ project.total_cost }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Associated estimates -->
+    <div style="margin-bottom: 32px;">
+        <h3 style="font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">関連見積書パターン</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>見積番号</th>
+                        <th>パターン名</th>
+                        <th>件名</th>
+                        <th>ステータス</th>
+                        <th style="text-align: right;">限界利益 (MQ)</th>
+                        <th style="text-align: right;">アクション</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for estimate in estimates %}
+                    <tr>
+                        <td style="font-family: var(--font-display); font-weight: 600; color: var(--primary);">{{ estimate.estimate_number }}</td>
+                        <td>{{ estimate.pattern_name|default:"標準" }}</td>
+                        <td style="font-weight: 500;">{{ estimate.title }}</td>
+                        <td>
+                            <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-primary);">
+                                {{ estimate.status }}
+                            </span>
+                        </td>
+                        <td style="text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--accent);">
+                            ¥{{ estimate.mq_amount }} ({{ estimate.mq_rate }}%)
+                        </td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'estimate_detail' estimate.pk %}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;">詳細</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 20px;">
+                            登録されている見積パターンがありません。
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 16px; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+        <a href="{% url 'project_add' %}?edit={{ project.pk }}" class="btn btn-primary">
+            <span>✏️</span> プロジェクト情報を編集する
+        </a>
+    </div>
+</div>
+{% endblock %}

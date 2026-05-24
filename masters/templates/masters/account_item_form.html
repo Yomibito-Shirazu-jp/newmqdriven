@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if edit_item %}勘定科目を編集: {{ edit_item.name }}{% else %}勘定科力を新規登録{% endif %}
+{% endblock %}
+{% block page_title %}
+    {% if edit_item %}勘定科目編集{% else %}勘定科目新規登録{% endif %}
+{% endblock %}
+{% block nav_settings %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+    .form-control {
+        width: 100%;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.15);
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'account_item_list' %}" class="btn btn-secondary">
+        <span>⬅️</span> キャンセルして戻る
+    </a>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <h2 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+        {% if edit_item %}勘定科目の編集{% else %}新しい勘定科目の登録{% endif %}
+    </h2>
+    
+    <form method="POST" action="{% url 'account_item_add' %}">
+        {% csrf_token %}
+        {% if edit_item %}
+        <input type="hidden" name="pk" value="{{ edit_item.pk }}">
+        {% endif %}
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="code">勘定科目コード <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="code" name="code" class="form-control" placeholder="例: 1111" required value="{{ edit_item.code|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="account_type">勘定分類区分 <span style="color: var(--danger);">*</span></label>
+                <select id="account_type" name="account_type" class="form-control" required>
+                    <option value="" disabled selected>分類区分を選択</option>
+                    <option value="資産" {% if edit_item.account_type == "資産" %}selected{% endif %}>資産</option>
+                    <option value="負債" {% if edit_item.account_type == "負債" %}selected{% endif %}>負債</option>
+                    <option value="純資産" {% if edit_item.account_type == "純資産" %}selected{% endif %}>純資産</option>
+                    <option value="売上" {% if edit_item.account_type == "売上" %}selected{% endif %}>売上</option>
+                    <option value="売上原価" {% if edit_item.account_type == "売上原価" %}selected{% endif %}>売上原価</option>
+                    <option value="販売管理費" {% if edit_item.account_type == "販売管理費" %}selected{% endif %}>販売管理費</option>
+                    <option value="営業外損益" {% if edit_item.account_type == "営業外損益" %}selected{% endif %}>営業外損益</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="name">勘定科目名称 <span style="color: var(--danger);">*</span></label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="例: 現金、売掛金、消耗品費" required value="{{ edit_item.name|default:'' }}">
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 24px;">
+            <input type="checkbox" id="is_active" name="is_active" {% if edit_item.is_active != False %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--primary);">
+            <label for="is_active" style="font-size: 14px; font-weight: 600; cursor: pointer;">この勘定科目を使用可能（有効）にする</label>
+        </div>
+        
+        <div style="margin-top: 32px; border-top: 1px solid var(--border-subtle); padding-top: 24px; display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span> {% if edit_item %}変更を保存{% else %}勘定科目を登録する{% endif %}
+            </button>
+            <a href="{% url 'account_item_list' %}" class="btn btn-secondary">キャンセル</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
