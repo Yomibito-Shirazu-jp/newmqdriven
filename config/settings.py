@@ -9,19 +9,25 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-VENV_PYTHON = r"C:\Users\ishij\.gemini\antigravity\scratch\mqdriven-django\.venv\Scripts\python.exe"
-
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-&pm&l5v2t5@taamk&-p41ti@)$srj%ps!v7lz+u=v*h47*bo91"
+# Must be provided via SECRET_KEY env var in any non-dev environment.
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "django-insecure-dev-only-do-not-use-in-production",
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False").lower() in ("1", "true", "yes")
 
-ALLOWED_HOSTS = ["*"]
+# Comma-separated list, e.g. "erp.b-p.co.jp,mqdriven-django-pdw36wmy5q-an.a.run.app"
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "*").split(",") if h.strip()]
 
+# Comma-separated list of fully-qualified origins (must include scheme).
 CSRF_TRUSTED_ORIGINS = [
-    "https://*.run.app",
-    "https://*.a.run.app",
+    o.strip() for o in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://*.run.app,https://*.a.run.app",
+    ).split(",") if o.strip()
 ]
 
 # Application definition

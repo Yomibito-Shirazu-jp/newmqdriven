@@ -4,8 +4,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8080
-ENV DATABASE_URL=postgresql://postgres.xhhtwmmdsutvqirbliai:6gT0V7s3EnY3UeAo@aws-1-us-east-1.pooler.supabase.com:5432/postgres
-ENV DEBUG=True
+# DATABASE_URL / SECRET_KEY / DEBUG are intentionally NOT baked into the image.
+# They MUST be injected at runtime via Cloud Run env vars / Secret Manager / VM /etc/mqdriven.env.
 
 # Set work directory
 WORKDIR /app
